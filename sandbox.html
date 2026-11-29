@@ -1,0 +1,991 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NEXORA Core 4.0: Interactive Compute Sandbox</title>
+  <style>
+    :root {
+      --bg-page: #f4f7fb;
+      --bg-surface: #ffffff;
+      --bg-subtle: #eef3fa;
+      --bg-navy: #0b1528;
+      --bg-terminal: #0e1a30;
+      --border-light: #d5dfec;
+      --border-strong: #94a3b8;
+      --border-dark: #1e3254;
+      --text-primary: #0b1528;
+      --text-secondary: #334155;
+      --text-muted: #475569;
+      --text-on-dark: #f1f5f9;
+      --text-on-dark-muted: #cbd5e1;
+      --accent-blue: #1d4ed8;
+      --accent-blue-hover: #1e40af;
+      --accent-blue-tint: #eff6ff;
+      --accent-green: #047857;
+      --accent-green-bg: #ecfdf5;
+      --accent-green-border: #a7f3d0;
+      --font-sans: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: "Cascadia Code", "Consolas", "SFMono-Regular", Menlo, Monaco, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .topbar {
+      background-color: var(--bg-navy);
+      border-bottom: 1px solid var(--border-dark);
+      color: var(--text-on-dark);
+    }
+
+    .topbar-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 16px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--text-on-dark);
+    }
+
+    .brand-mark {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      background-color: #2563eb;
+      border: 1px solid #60a5fa;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 16px;
+      color: #ffffff;
+    }
+
+    .brand-name {
+      display: block;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 2px;
+      line-height: 1.2;
+    }
+
+    .brand-sub {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.8px;
+      color: #cbd5e1;
+      text-transform: uppercase;
+    }
+
+    .topbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 6px;
+      background-color: #132342;
+      border: 1px solid #28416e;
+      font-size: 12px;
+      font-weight: 600;
+      color: #e2e8f0;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: #34d399;
+    }
+
+    .back-link {
+      display: inline-block;
+      padding: 8px 16px;
+      border-radius: 6px;
+      background-color: #16284a;
+      border: 1px solid #355285;
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      text-decoration: none;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .back-link:hover,
+    .back-link:focus-visible {
+      background-color: #1e3a6b;
+      border-color: #60a5fa;
+      outline: 2px solid #93c5fd;
+      outline-offset: 2px;
+    }
+
+    .page {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 32px 24px 48px 24px;
+    }
+
+    .page-header {
+      margin-bottom: 24px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .page-header h1 {
+      margin: 0 0 8px 0;
+      font-size: 32px;
+      font-weight: 800;
+      line-height: 1.2;
+      letter-spacing: -0.5px;
+      color: var(--text-primary);
+    }
+
+    .page-header p {
+      margin: 0;
+      max-width: 680px;
+      font-size: 16px;
+      color: var(--text-secondary);
+    }
+
+    .workbench {
+      display: grid;
+      grid-template-columns: 340px 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .panel {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: 12px;
+      padding: 24px;
+    }
+
+    .panel-title {
+      margin: 0 0 16px 0;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .field {
+      margin-bottom: 20px;
+    }
+
+    .field:last-of-type {
+      margin-bottom: 24px;
+    }
+
+    .field-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+    }
+
+    .field-value {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--accent-blue);
+    }
+
+    select,
+    input[type="range"] {
+      width: 100%;
+      font-family: var(--font-sans);
+    }
+
+    select {
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background-color: var(--bg-surface);
+      color: var(--text-primary);
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    select:focus-visible,
+    input[type="range"]:focus-visible {
+      outline: 2px solid var(--accent-blue);
+      outline-offset: 2px;
+    }
+
+    .segmented {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .seg-btn {
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border-light);
+      background-color: var(--bg-subtle);
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .seg-btn:hover {
+      background-color: #dde8f8;
+      border-color: #93c5fd;
+      color: var(--text-primary);
+    }
+
+    .seg-btn[aria-pressed="true"] {
+      background-color: var(--bg-navy);
+      border-color: var(--bg-navy);
+      color: #ffffff;
+    }
+
+    .cta-stack {
+      display: grid;
+      gap: 12px;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 12px 20px;
+      border-radius: 8px;
+      border: 1px solid #1e40af;
+      background-color: var(--accent-blue);
+      color: #ffffff;
+      font-family: var(--font-sans);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--accent-blue-hover);
+      border-color: #172554;
+    }
+
+    .btn-primary:disabled {
+      background-color: #475569;
+      border-color: #475569;
+      cursor: wait;
+    }
+
+    .btn-secondary {
+      width: 100%;
+      padding: 12px 20px;
+      border-radius: 8px;
+      border: 1px solid var(--border-light);
+      background-color: var(--bg-surface);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn-secondary:hover {
+      background-color: var(--bg-subtle);
+      border-color: var(--border-strong);
+    }
+
+    .results-column {
+      display: grid;
+      gap: 24px;
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      align-items: stretch;
+    }
+
+    .metric-box {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: 10px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .metric-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .metric-value {
+      display: block;
+      font-size: 20px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-primary);
+      line-height: 1.2;
+      margin-bottom: 8px;
+    }
+
+    .metric-delta {
+      display: inline-block;
+      align-self: flex-start;
+      padding: 4px 8px;
+      border-radius: 4px;
+      background-color: var(--accent-green-bg);
+      border: 1px solid var(--accent-green-border);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent-green);
+    }
+
+    .chart-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .legend {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .swatch-core4 {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      background-color: #1d4ed8;
+    }
+
+    .swatch-core3 {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      background-color: #94a3b8;
+    }
+
+    .bars-list {
+      display: grid;
+      gap: 16px;
+    }
+
+    .bar-row-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+    }
+
+    .bar-tracks {
+      display: grid;
+      gap: 8px;
+    }
+
+    .bar-track {
+      width: 100%;
+      height: 12px;
+      background-color: var(--bg-subtle);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .bar-fill-core4 {
+      height: 100%;
+      background-color: #1d4ed8;
+      border-radius: 4px;
+      transition: width 0.25s ease;
+    }
+
+    .bar-fill-core3 {
+      height: 100%;
+      background-color: #94a3b8;
+      border-radius: 4px;
+      transition: width 0.25s ease;
+    }
+
+    .terminal-card {
+      background-color: var(--bg-terminal);
+      border: 1px solid var(--border-dark);
+      border-radius: 12px;
+      overflow: hidden;
+      color: var(--text-on-dark);
+    }
+
+    .terminal-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px;
+      background-color: #091223;
+      border-bottom: 1px solid var(--border-dark);
+    }
+
+    .terminal-tabs {
+      display: flex;
+      gap: 8px;
+    }
+
+    .tab-btn {
+      padding: 8px 12px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      background-color: transparent;
+      color: var(--text-on-dark-muted);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .tab-btn:hover {
+      background-color: #16284a;
+      color: #ffffff;
+    }
+
+    .tab-btn[aria-selected="true"] {
+      background-color: #1d4ed8;
+      border-color: #60a5fa;
+      color: #ffffff;
+    }
+
+    .copy-btn {
+      padding: 8px 12px;
+      border-radius: 6px;
+      border: 1px solid #355285;
+      background-color: #132342;
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .copy-btn:hover {
+      background-color: #1e3a6b;
+      border-color: #60a5fa;
+    }
+
+    .terminal-body {
+      margin: 0;
+      padding: 16px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 1.6;
+      color: #e2e8f0;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+      min-height: 168px;
+    }
+
+    .footer-note {
+      margin-top: 24px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border-light);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    @media (max-width: 900px) {
+      .workbench {
+        grid-template-columns: 1fr;
+      }
+
+      .metrics-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 520px) {
+      .page {
+        padding: 20px 16px 32px 16px;
+      }
+
+      .topbar-inner {
+        padding: 16px;
+      }
+
+      .page-header h1 {
+        font-size: 24px;
+      }
+
+      .metrics-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-mark">N</span>
+        <span>
+          <span class="brand-name">NEXORA</span>
+          <span class="brand-sub">Core 4.0 Live Sandbox</span>
+        </span>
+      </a>
+      <div class="topbar-actions">
+        <span class="status-pill" id="cluster-status">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span>Sandbox Ready: <span id="status-region-text">us-west-2</span></span>
+        </span>
+        <a class="back-link" href="index.html">&larr; Back to Issue 42 Dispatch</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="page">
+    <section class="page-header">
+      <h1>Nexora Core 4.0 Interactive Compute Sandbox</h1>
+      <p>Configure workload parameters, precision quantization, and edge region placement to profile deterministic throughput, tail latency, and cluster wattage against Core 3.x baselines.</p>
+    </section>
+
+    <div class="workbench">
+      <!-- Left Configuration Controls -->
+      <aside class="panel" aria-label="Sandbox cluster configuration">
+        <h2 class="panel-title">Workload Configuration</h2>
+
+        <div class="field">
+          <label class="field-label" for="workload-select">Workload Profile</label>
+          <select id="workload-select">
+            <option value="tensor-routing">Adaptive Tensor Routing (NPU)</option>
+            <option value="zero-trust-mesh">Zero-Trust Cloud Mesh v2 (TLS)</option>
+            <option value="telemetry-stream">Real-Time Telemetry Stream</option>
+            <option value="hybrid-inference">Hybrid Batch + Edge Inference</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="region-select">Target Edge Region</label>
+          <select id="region-select">
+            <option value="us-west-2">us-west-2 (Oregon Cluster)</option>
+            <option value="eu-central-1">eu-central-1 (Frankfurt Cluster)</option>
+            <option value="ap-northeast-1">ap-northeast-1 (Tokyo Cluster)</option>
+            <option value="us-east-1">us-east-1 (Virginia Cluster)</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="concurrency-range">
+            <span>Target Concurrency</span>
+            <span class="field-value" id="concurrency-value">128 streams</span>
+          </label>
+          <input id="concurrency-range" type="range" min="16" max="512" step="16" value="128">
+        </div>
+
+        <div class="field">
+          <div class="field-label"><span>Precision Mode</span></div>
+          <div class="segmented" role="group" aria-label="Precision Mode">
+            <button type="button" class="seg-btn" data-precision="FP8" aria-pressed="true">FP8</button>
+            <button type="button" class="seg-btn" data-precision="INT4" aria-pressed="false">INT4</button>
+            <button type="button" class="seg-btn" data-precision="FP16" aria-pressed="false">FP16</button>
+          </div>
+        </div>
+
+        <div class="cta-stack">
+          <button type="button" class="btn-primary" id="run-btn">Run Benchmark Profile</button>
+          <button type="button" class="btn-secondary" id="reset-btn">Reset Defaults</button>
+        </div>
+      </aside>
+
+      <!-- Right Telemetry & Execution Output -->
+      <section class="results-column" aria-label="Benchmark telemetry output">
+        <div class="metrics-grid">
+          <div class="metric-box">
+            <span class="metric-label">Throughput</span>
+            <span class="metric-value" id="metric-throughput">14,820 req/s</span>
+            <span class="metric-delta" id="delta-throughput">3.4x vs Core 3.x</span>
+          </div>
+          <div class="metric-box">
+            <span class="metric-label">p99 Latency</span>
+            <span class="metric-value" id="metric-p99">4.2 ms</span>
+            <span class="metric-delta" id="delta-p99">-42% tail latency</span>
+          </div>
+          <div class="metric-box">
+            <span class="metric-label">Cluster Power</span>
+            <span class="metric-value" id="metric-power">184 W</span>
+            <span class="metric-delta" id="delta-power">-48% draw</span>
+          </div>
+          <div class="metric-box">
+            <span class="metric-label">Enclave Attest</span>
+            <span class="metric-value" id="metric-attest">0.8 ms</span>
+            <span class="metric-delta" id="delta-attest">38 regions synced</span>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="chart-header">
+            <h2 class="panel-title" style="margin: 0;">Latency Percentile Comparison (Lower is Faster)</h2>
+            <div class="legend">
+              <span class="legend-item"><span class="swatch-core4"></span>Core 4.0</span>
+              <span class="legend-item"><span class="swatch-core3"></span>Core 3.x Baseline</span>
+            </div>
+          </div>
+
+          <div class="bars-list">
+            <div>
+              <div class="bar-row-head">
+                <span>p50 Median Latency</span>
+                <span id="label-p50">1.8 ms vs 3.1 ms</span>
+              </div>
+              <div class="bar-tracks">
+                <div class="bar-track"><div class="bar-fill-core4" id="bar-p50-c4" style="width: 34%;"></div></div>
+                <div class="bar-track"><div class="bar-fill-core3" id="bar-p50-c3" style="width: 58%;"></div></div>
+              </div>
+            </div>
+            <div>
+              <div class="bar-row-head">
+                <span>p90 Tail Latency</span>
+                <span id="label-p90">2.9 ms vs 5.2 ms</span>
+              </div>
+              <div class="bar-tracks">
+                <div class="bar-track"><div class="bar-fill-core4" id="bar-p90-c4" style="width: 44%;"></div></div>
+                <div class="bar-track"><div class="bar-fill-core3" id="bar-p90-c3" style="width: 78%;"></div></div>
+              </div>
+            </div>
+            <div>
+              <div class="bar-row-head">
+                <span>p99 Peak Latency</span>
+                <span id="label-p99">4.2 ms vs 7.3 ms</span>
+              </div>
+              <div class="bar-tracks">
+                <div class="bar-track"><div class="bar-fill-core4" id="bar-p99-c4" style="width: 52%;"></div></div>
+                <div class="bar-track"><div class="bar-fill-core3" id="bar-p99-c3" style="width: 90%;"></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="terminal-card">
+          <div class="terminal-head">
+            <div class="terminal-tabs" role="tablist" aria-label="Sandbox output view">
+              <button type="button" class="tab-btn" id="tab-log" role="tab" aria-selected="true">Execution Log</button>
+              <button type="button" class="tab-btn" id="tab-cli" role="tab" aria-selected="false">API / CLI Request</button>
+            </div>
+            <button type="button" class="copy-btn" id="copy-btn">Copy Output</button>
+          </div>
+          <pre class="terminal-body" id="terminal-output"></pre>
+        </div>
+      </section>
+    </div>
+
+    <footer class="footer-note">
+      <span>NEXORA Interactive Benchmark Environment (Simulated Client Preview)</span>
+      <span>Configuration reflects Issue 42 platform specifications</span>
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      var WORKLOADS = {
+        "tensor-routing": {
+          name: "Adaptive Tensor Routing (NPU)",
+          baseThroughput: 14820,
+          baseP99: 4.2,
+          basePower: 184,
+          attest: 0.8,
+          gain: "3.4x vs Core 3.x",
+          p99Delta: "-42% tail latency",
+          powerDelta: "-48% draw"
+        },
+        "zero-trust-mesh": {
+          name: "Zero-Trust Cloud Mesh v2 (TLS)",
+          baseThroughput: 19400,
+          baseP99: 3.1,
+          basePower: 142,
+          attest: 0.6,
+          gain: "3.1x vs Core 3.x",
+          p99Delta: "-39% handshake",
+          powerDelta: "-44% draw"
+        },
+        "telemetry-stream": {
+          name: "Real-Time Telemetry Stream",
+          baseThroughput: 28600,
+          baseP99: 2.4,
+          basePower: 128,
+          attest: 0.7,
+          gain: "3.8x vs Core 3.x",
+          p99Delta: "-46% tail latency",
+          powerDelta: "-51% draw"
+        },
+        "hybrid-inference": {
+          name: "Hybrid Batch + Edge Inference",
+          baseThroughput: 11950,
+          baseP99: 5.4,
+          basePower: 216,
+          attest: 0.9,
+          gain: "3.2x vs Core 3.x",
+          p99Delta: "-41% tail latency",
+          powerDelta: "-45% draw"
+        }
+      };
+
+      var REGION_RTT = {
+        "us-west-2": 0.0,
+        "eu-central-1": 0.4,
+        "ap-northeast-1": 0.6,
+        "us-east-1": 0.2
+      };
+
+      var PRECISION_FACTOR = {
+        FP8: { speed: 1.0, latency: 1.0, power: 1.0 },
+        INT4: { speed: 1.28, latency: 0.84, power: 0.86 },
+        FP16: { speed: 0.72, latency: 1.32, power: 1.18 }
+      };
+
+      var state = {
+        workload: "tensor-routing",
+        region: "us-west-2",
+        concurrency: 128,
+        precision: "FP8",
+        activeTab: "log",
+        runCount: 1
+      };
+
+      var workloadEl = document.getElementById("workload-select");
+      var regionEl = document.getElementById("region-select");
+      var concurrencyEl = document.getElementById("concurrency-range");
+      var concurrencyValEl = document.getElementById("concurrency-value");
+      var precisionBtns = document.querySelectorAll("[data-precision]");
+      var runBtn = document.getElementById("run-btn");
+      var resetBtn = document.getElementById("reset-btn");
+      var tabLog = document.getElementById("tab-log");
+      var tabCli = document.getElementById("tab-cli");
+      var copyBtn = document.getElementById("copy-btn");
+      var terminalEl = document.getElementById("terminal-output");
+
+      function computeMetrics() {
+        var profile = WORKLOADS[state.workload];
+        var pf = PRECISION_FACTOR[state.precision];
+        var regionPenalty = REGION_RTT[state.region] || 0;
+        var concScale = 0.72 + (state.concurrency / 512) * 0.68;
+
+        var throughput = Math.round(profile.baseThroughput * pf.speed * concScale);
+        var p99 = +(profile.baseP99 * pf.latency * (0.86 + (state.concurrency / 512) * 0.28) + regionPenalty).toFixed(1);
+        var p90 = +(p99 * 0.69).toFixed(1);
+        var p50 = +(p99 * 0.43).toFixed(1);
+        var baseP99 = +(p99 / 0.58).toFixed(1);
+        var baseP90 = +(p90 / 0.56).toFixed(1);
+        var baseP50 = +(p50 / 0.58).toFixed(1);
+        var power = Math.round(profile.basePower * pf.power * (0.82 + (state.concurrency / 512) * 0.34));
+        var attest = +(profile.attest + regionPenalty * 0.5).toFixed(1);
+
+        return {
+          profile: profile,
+          throughput: throughput,
+          p50: p50,
+          p90: p90,
+          p99: p99,
+          baseP50: baseP50,
+          baseP90: baseP90,
+          baseP99: baseP99,
+          power: power,
+          attest: attest
+        };
+      }
+
+      function renderOutputText(m) {
+        if (state.activeTab === "cli") {
+          return [
+            "curl -X POST https://api.nexora-tech.example/v4/sandbox/benchmark \\",
+            "  -H \"Content-Type: application/json\" \\",
+            "  -d '{",
+            "    \"workload\": \"" + state.workload + "\",",
+            "    \"region\": \"" + state.region + "\",",
+            "    \"concurrency\": " + state.concurrency + ",",
+            "    \"precision\": \"" + state.precision + "\",",
+            "    \"telemetry_stream\": true",
+            "  }'"
+          ].join("\n");
+        }
+
+        return [
+          "[run #" + state.runCount + "] Provisioning isolated sandbox in " + state.region + "...",
+          "[00:00.14] Hardware enclave attested in " + m.attest + " ms (TLS 1.3 / Zero-Trust Mesh v2)",
+          "[00:00.38] Loaded profile: " + m.profile.name + " [" + state.precision + ", " + state.concurrency + " streams]",
+          "[00:01.02] Kernel scheduler warm-up complete (zero-copy tensor buffers active)",
+          "[00:02.45] Measured throughput : " + m.throughput.toLocaleString() + " req/s (" + m.profile.gain + ")",
+          "[00:02.45] Latency percentiles : p50=" + m.p50 + "ms | p90=" + m.p90 + "ms | p99=" + m.p99 + "ms",
+          "[00:02.45] Cluster power draw  : " + m.power + " W (" + m.profile.powerDelta + " vs Core 3.x)",
+          "[done] Telemetry stream idle. Adjust controls or run another benchmark pass."
+        ].join("\n");
+      }
+
+      function render() {
+        var m = computeMetrics();
+        document.getElementById("status-region-text").textContent = state.region;
+        concurrencyValEl.textContent = state.concurrency + " streams";
+
+        document.getElementById("metric-throughput").textContent = m.throughput.toLocaleString() + " req/s";
+        document.getElementById("delta-throughput").textContent = m.profile.gain;
+        document.getElementById("metric-p99").textContent = m.p99 + " ms";
+        document.getElementById("delta-p99").textContent = m.profile.p99Delta;
+        document.getElementById("metric-power").textContent = m.power + " W";
+        document.getElementById("delta-power").textContent = m.profile.powerDelta;
+        document.getElementById("metric-attest").textContent = m.attest + " ms";
+
+        document.getElementById("label-p50").textContent = m.p50 + " ms vs " + m.baseP50 + " ms";
+        document.getElementById("label-p90").textContent = m.p90 + " ms vs " + m.baseP90 + " ms";
+        document.getElementById("label-p99").textContent = m.p99 + " ms vs " + m.baseP99 + " ms";
+
+        var maxScale = Math.max(m.baseP99, 10);
+        document.getElementById("bar-p50-c4").style.width = Math.min(100, Math.round((m.p50 / maxScale) * 100)) + "%";
+        document.getElementById("bar-p50-c3").style.width = Math.min(100, Math.round((m.baseP50 / maxScale) * 100)) + "%";
+        document.getElementById("bar-p90-c4").style.width = Math.min(100, Math.round((m.p90 / maxScale) * 100)) + "%";
+        document.getElementById("bar-p90-c3").style.width = Math.min(100, Math.round((m.baseP90 / maxScale) * 100)) + "%";
+        document.getElementById("bar-p99-c4").style.width = Math.min(100, Math.round((m.p99 / maxScale) * 100)) + "%";
+        document.getElementById("bar-p99-c3").style.width = Math.min(100, Math.round((m.baseP99 / maxScale) * 100)) + "%";
+
+        terminalEl.textContent = renderOutputText(m);
+      }
+
+      workloadEl.addEventListener("change", function () {
+        state.workload = workloadEl.value;
+        render();
+      });
+
+      regionEl.addEventListener("change", function () {
+        state.region = regionEl.value;
+        render();
+      });
+
+      concurrencyEl.addEventListener("input", function () {
+        state.concurrency = parseInt(concurrencyEl.value, 10);
+        render();
+      });
+
+      precisionBtns.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          state.precision = btn.getAttribute("data-precision");
+          precisionBtns.forEach(function (b) {
+            b.setAttribute("aria-pressed", b === btn ? "true" : "false");
+          });
+          render();
+        });
+      });
+
+      runBtn.addEventListener("click", function () {
+        runBtn.disabled = true;
+        runBtn.textContent = "Running Benchmark...";
+        state.activeTab = "log";
+        tabLog.setAttribute("aria-selected", "true");
+        tabCli.setAttribute("aria-selected", "false");
+        terminalEl.textContent = "[queued] Dispatching workload '" + state.workload + "' to " + state.region + " (" + state.precision + ")...";
+        setTimeout(function () {
+          state.runCount += 1;
+          runBtn.disabled = false;
+          runBtn.textContent = "Run Benchmark Profile";
+          render();
+        }, 320);
+      });
+
+      resetBtn.addEventListener("click", function () {
+        state.workload = "tensor-routing";
+        state.region = "us-west-2";
+        state.concurrency = 128;
+        state.precision = "FP8";
+        state.runCount = 1;
+        workloadEl.value = state.workload;
+        regionEl.value = state.region;
+        concurrencyEl.value = String(state.concurrency);
+        precisionBtns.forEach(function (b) {
+          b.setAttribute("aria-pressed", b.getAttribute("data-precision") === "FP8" ? "true" : "false");
+        });
+        render();
+      });
+
+      tabLog.addEventListener("click", function () {
+        state.activeTab = "log";
+        tabLog.setAttribute("aria-selected", "true");
+        tabCli.setAttribute("aria-selected", "false");
+        render();
+      });
+
+      tabCli.addEventListener("click", function () {
+        state.activeTab = "cli";
+        tabCli.setAttribute("aria-selected", "true");
+        tabLog.setAttribute("aria-selected", "false");
+        render();
+      });
+
+      copyBtn.addEventListener("click", function () {
+        var content = terminalEl.textContent || "";
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(content).then(function () {
+            copyBtn.textContent = "Copied";
+            setTimeout(function () { copyBtn.textContent = "Copy Output"; }, 1200);
+          });
+        } else {
+          copyBtn.textContent = "Selected";
+          setTimeout(function () { copyBtn.textContent = "Copy Output"; }, 1200);
+        }
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>
